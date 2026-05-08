@@ -1,0 +1,857 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>電流與生活互動實驗室</title>
+  <style>
+    :root {
+      --ink: #172332;
+      --muted: #5c6878;
+      --line: #d7dee8;
+      --paper: #f7f9fc;
+      --panel: rgba(255,255,255,.88);
+      --blue: #255f99;
+      --cyan: #1596a3;
+      --amber: #f2b84b;
+      --orange: #e06f38;
+      --red: #ca3d3d;
+      --green: #2f8a5f;
+      --violet: #6b63a6;
+      --shadow: 0 18px 48px rgba(27, 44, 70, .16);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 82% 8%, rgba(242, 184, 75, .25), transparent 28rem),
+        linear-gradient(135deg, #eef5f8 0%, #fafbfd 45%, #eef2fb 100%);
+    }
+
+    button, input { font: inherit; }
+
+    .shell {
+      width: min(1180px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 26px 0 38px;
+    }
+
+    .hero {
+      min-height: 92vh;
+      display: grid;
+      grid-template-columns: minmax(0, .92fr) minmax(360px, 1.08fr);
+      gap: 28px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--blue);
+      font-weight: 900;
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 34px;
+      height: 3px;
+      border-radius: 9px;
+      background: var(--amber);
+    }
+
+    h1 {
+      font-size: clamp(44px, 7vw, 84px);
+      line-height: .96;
+      letter-spacing: 0;
+      margin: 0 0 18px;
+      max-width: 8.7em;
+    }
+
+    .lead {
+      max-width: 33em;
+      margin: 0 0 24px;
+      color: var(--muted);
+      font-size: clamp(18px, 2.1vw, 23px);
+      line-height: 1.7;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .primary, .secondary, .preset, .quiz-option, .chip {
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      cursor: pointer;
+      font-weight: 850;
+    }
+
+    .primary, .secondary {
+      min-height: 44px;
+      padding: 0 16px;
+    }
+
+    .primary {
+      background: var(--blue);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 10px 25px rgba(37, 95, 153, .22);
+    }
+
+    .secondary, .preset, .quiz-option, .chip {
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .hero-card {
+      min-height: 610px;
+      position: relative;
+      overflow: hidden;
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      background: #071425;
+      isolation: isolate;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    #heroCanvas {
+      position: absolute;
+      inset: 0;
+    }
+
+    .formula-panel {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      bottom: 18px;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .formula {
+      min-height: 96px;
+      border-radius: 8px;
+      padding: 14px;
+      color: #ecf6ff;
+      background: rgba(9, 24, 40, .72);
+      border: 1px solid rgba(255,255,255,.22);
+      backdrop-filter: blur(10px);
+    }
+
+    .formula strong {
+      display: block;
+      font-size: 28px;
+      margin-bottom: 6px;
+      color: #fff;
+    }
+
+    .formula span {
+      color: #b9cbe0;
+      font-weight: 750;
+      line-height: 1.45;
+      font-size: 13px;
+    }
+
+    section {
+      margin-top: 26px;
+      scroll-margin-top: 16px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 22px;
+      margin-bottom: 14px;
+    }
+
+    h2 {
+      font-size: clamp(28px, 4vw, 44px);
+      line-height: 1.08;
+      margin: 0;
+      letter-spacing: 0;
+    }
+
+    .section-head p {
+      max-width: 42em;
+      color: var(--muted);
+      line-height: 1.7;
+      margin: 0;
+    }
+
+    .lab {
+      display: grid;
+      grid-template-columns: minmax(285px, 355px) minmax(0, 1fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .controls, .result-row, .stage, .concepts, .quiz, .preset-row {
+      background: var(--panel);
+      border: 1px solid rgba(191, 202, 218, .9);
+      border-radius: 8px;
+      box-shadow: 0 14px 42px rgba(27, 44, 70, .10);
+    }
+
+    .controls { padding: 18px; }
+
+    .control {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .control:last-child { border-bottom: 0; }
+
+    .label-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+      font-weight: 900;
+    }
+
+    output {
+      color: var(--blue);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hint {
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--blue);
+    }
+
+    .preset-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .preset {
+      min-height: 66px;
+      text-align: left;
+      padding: 10px;
+    }
+
+    .preset span {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .result-row {
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      padding: 0;
+      margin-bottom: 12px;
+    }
+
+    .metric {
+      padding: 14px;
+      background: rgba(255,255,255,.7);
+    }
+
+    .metric b {
+      display: block;
+      font-size: clamp(22px, 3.3vw, 34px);
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric small {
+      color: var(--muted);
+      font-weight: 820;
+    }
+
+    .stage {
+      min-height: 475px;
+      position: relative;
+      overflow: hidden;
+      background: #0c1726;
+    }
+
+    #labCanvas {
+      min-height: 475px;
+    }
+
+    .note {
+      position: absolute;
+      left: 14px;
+      top: 14px;
+      max-width: 350px;
+      color: #dce9f5;
+      background: rgba(9, 19, 33, .78);
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 8px;
+      padding: 12px 14px;
+      line-height: 1.6;
+      backdrop-filter: blur(10px);
+    }
+
+    .chips {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .chip {
+      min-height: 42px;
+      padding: 8px 10px;
+    }
+
+    .chip.active {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+    }
+
+    .concepts {
+      margin-top: 16px;
+      padding: 18px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .concept {
+      min-height: 176px;
+      border-left: 5px solid var(--blue);
+      padding: 4px 12px;
+    }
+
+    .concept:nth-child(2) { border-color: var(--amber); }
+    .concept:nth-child(3) { border-color: var(--green); }
+
+    .concept h3 {
+      margin: 0 0 8px;
+      font-size: 20px;
+    }
+
+    .concept p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .quiz {
+      padding: 18px;
+      margin-bottom: 42px;
+    }
+
+    .quiz-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .quiz-option {
+      min-height: 98px;
+      padding: 12px;
+      text-align: left;
+    }
+
+    .quiz-option small {
+      display: block;
+      color: var(--muted);
+      line-height: 1.45;
+      margin-top: 6px;
+    }
+
+    .quiz-option.correct {
+      border-color: var(--green);
+      outline: 3px solid rgba(47, 138, 95, .24);
+    }
+
+    .quiz-option.wrong {
+      border-color: var(--red);
+      outline: 3px solid rgba(202, 61, 61, .20);
+    }
+
+    #feedback {
+      min-height: 42px;
+      margin-top: 12px;
+      color: var(--muted);
+      line-height: 1.65;
+      font-weight: 780;
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding-top: 16px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    @media (max-width: 920px) {
+      .hero, .lab, .concepts { grid-template-columns: 1fr; }
+      .hero { min-height: auto; }
+      .hero-card { min-height: 500px; }
+      .preset-row, .result-row, .quiz-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 560px) {
+      .shell { width: min(100% - 20px, 1180px); padding-top: 14px; }
+      .section-head { display: block; }
+      .section-head p { margin-top: 8px; }
+      .formula-panel, .preset-row, .result-row, .quiz-grid, .chips { grid-template-columns: 1fr; }
+      .formula-panel { position: static; padding: 12px; }
+      .hero-card { min-height: 650px; }
+      .note { position: static; margin: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero" aria-label="電流與生活首頁">
+      <div>
+        <div class="eyebrow">自然 3 下 第 1 章互動學習</div>
+        <h1>電流與生活互動實驗室</h1>
+        <p class="lead">同一個公式可以解釋很多事：電器為什麼會熱、電費怎麼算、延長線為什麼不能插太多、輸電為什麼要用高電壓。把電流看得見，就比較不會只背公式。</p>
+        <div class="actions">
+          <button class="primary" id="startBtn" type="button">開始操作</button>
+          <button class="secondary" id="resetBtn" type="button">回到安全情境</button>
+        </div>
+      </div>
+      <div class="hero-card" aria-label="城市輸電動畫">
+        <canvas id="heroCanvas"></canvas>
+        <div class="formula-panel">
+          <div class="formula"><strong>P = VI</strong><span>功率固定時，電壓升高，電流就會下降。</span></div>
+          <div class="formula"><strong>熱 ∝ I²R</strong><span>電流變兩倍，導線發熱約變四倍。</span></div>
+          <div class="formula"><strong>1 度 = 1 kWh</strong><span>瓦特乘時間，就是你在電表上看到的用電量。</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="lab" aria-label="電流互動實驗台">
+      <div class="section-head">
+        <h2>功率、電流與熱的實驗台</h2>
+        <p>請切換不同情境，再調整滑桿。你會看到電壓、功率、時間與安全負載如何一起決定「耗電量」和「導線發熱危險」。</p>
+      </div>
+
+      <div class="preset-row" aria-label="快速情境">
+        <button class="preset" type="button" data-preset="safe">安全使用<span>LED、手機充電、低負載</span></button>
+        <button class="preset" type="button" data-preset="heater">高功率電器<span>電暖器或吹風機</span></button>
+        <button class="preset" type="button" data-preset="extension">延長線過載<span>多台電器同時使用</span></button>
+        <button class="preset" type="button" data-preset="grid">遠距輸電<span>比較低壓與高壓損耗</span></button>
+      </div>
+
+      <div class="lab">
+        <aside class="controls">
+          <div class="control">
+            <div class="label-row"><label for="power">電器總功率</label><output id="powerOut">800 W</output></div>
+            <p class="hint">功率代表每秒消耗多少電能。吹風機、電暖器通常比 LED 燈高很多。</p>
+            <input id="power" type="range" min="20" max="3000" step="10" value="800" />
+          </div>
+          <div class="control">
+            <div class="label-row"><label for="voltage">使用電壓</label><output id="voltageOut">110 V</output></div>
+            <p class="hint">臺灣常見家用電壓有 110 V 與 220 V；輸電時則會先升到更高電壓。</p>
+            <input id="voltage" type="range" min="50" max="500" step="10" value="110" />
+          </div>
+          <div class="control">
+            <div class="label-row"><label for="hours">使用時間</label><output id="hoursOut">2.0 h</output></div>
+            <p class="hint">電費看的是能量，不只看功率。高功率短時間與低功率長時間都可能耗電。</p>
+            <input id="hours" type="range" min=".1" max="12" step=".1" value="2" />
+          </div>
+          <div class="control">
+            <div class="label-row"><label for="resistance">導線等效電阻</label><output id="resistanceOut">0.20 Ω</output></div>
+            <p class="hint">線越長、越細、接觸不良或捆綁散熱差，等效電阻與熱風險會上升。</p>
+            <input id="resistance" type="range" min=".02" max="1.2" step=".01" value=".2" />
+          </div>
+          <div class="control">
+            <div class="label-row"><label for="limit">安全負載電流</label><output id="limitOut">15 A</output></div>
+            <p class="hint">延長線或插座都有可承受上限，總電流超過上限就可能過熱或跳電。</p>
+            <input id="limit" type="range" min="3" max="25" step="1" value="15" />
+          </div>
+          <div class="chips" aria-label="模式切換">
+            <button class="chip active" type="button" data-mode="home">家用電器</button>
+            <button class="chip" type="button" data-mode="transmit">輸電比較</button>
+            <button class="chip" type="button" data-mode="safety">安全判斷</button>
+          </div>
+        </aside>
+
+        <div>
+          <div class="result-row" aria-label="即時計算結果">
+            <div class="metric"><b id="current">7.3 A</b><small>電流 I = P ÷ V</small></div>
+            <div class="metric"><b id="kwh">1.60 度</b><small>用電量</small></div>
+            <div class="metric"><b id="loss">10.6 W</b><small>導線熱損耗</small></div>
+            <div class="metric"><b id="risk">安全</b><small>負載狀態</small></div>
+          </div>
+          <div class="stage">
+            <canvas id="labCanvas" aria-label="電流與導線熱效應模擬"></canvas>
+            <div class="note" id="explain">現在電流低於安全負載，導線只會微微發熱。試著提高功率，觀察 I²R 熱損耗如何加速上升。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="concepts">
+        <article class="concept">
+          <h3>電功率不是電費</h3>
+          <p>功率是「每秒消耗多少能量」，電費看的是功率乘上時間。1000 W 用 1 小時，就是 1 度電。</p>
+        </article>
+        <article class="concept">
+          <h3>發熱看電流</h3>
+          <p>導線有電阻，電流通過時會把部分電能轉成熱能。電流越大，熱效應增加得非常快。</p>
+        </article>
+        <article class="concept">
+          <h3>高壓輸電的理由</h3>
+          <p>輸送同樣功率時，提高電壓可降低電流；電流降低後，導線上的熱能損耗也會大幅下降。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="quiz" aria-label="概念測驗">
+      <div class="section-head">
+        <h2>挑戰題</h2>
+        <p>發電廠要把固定功率的電送到很遠的城市，為什麼通常會先升高電壓？</p>
+      </div>
+      <div class="quiz-grid">
+        <button class="quiz-option" type="button" data-answer="wrong">因為高電壓會讓電器自動變省電<small>電器省不省電主要看設計與功率，不是單純接高電壓。</small></button>
+        <button class="quiz-option" type="button" data-answer="correct">因為同功率下電流較小，導線熱損耗較少<small>P = VI，所以 P 固定時 V 變大，I 變小；熱損耗又跟 I² 有關。</small></button>
+        <button class="quiz-option" type="button" data-answer="wrong">因為電流方向會固定不變<small>方向固定是直流電的特徵，和升壓減少損耗不是同一件事。</small></button>
+      </div>
+      <div id="feedback" role="status"></div>
+    </section>
+
+    <footer>
+      依據「電流與生活」單元設計：重點包含電流熱效應、電能 E = QV、電功率 P = E/t、交流與直流、電力輸送、瓦時計與度電、短路、電線走火、安全負載電流與保護裝置。數值為學習用概念模型，實際用電安全須依電器標示與專業電工規範。
+    </footer>
+  </main>
+
+  <script>
+    const controls = {
+      power: document.getElementById("power"),
+      voltage: document.getElementById("voltage"),
+      hours: document.getElementById("hours"),
+      resistance: document.getElementById("resistance"),
+      limit: document.getElementById("limit")
+    };
+
+    const outs = {
+      power: document.getElementById("powerOut"),
+      voltage: document.getElementById("voltageOut"),
+      hours: document.getElementById("hoursOut"),
+      resistance: document.getElementById("resistanceOut"),
+      limit: document.getElementById("limitOut")
+    };
+
+    const metric = {
+      current: document.getElementById("current"),
+      kwh: document.getElementById("kwh"),
+      loss: document.getElementById("loss"),
+      risk: document.getElementById("risk"),
+      explain: document.getElementById("explain")
+    };
+
+    const hero = document.getElementById("heroCanvas");
+    const lab = document.getElementById("labCanvas");
+    const hctx = hero.getContext("2d");
+    const lctx = lab.getContext("2d");
+    let tick = 0;
+    let mode = "home";
+
+    const presets = {
+      safe: { power: 90, voltage: 110, hours: 4, resistance: .12, limit: 15, mode: "home" },
+      heater: { power: 1500, voltage: 110, hours: 2, resistance: .2, limit: 15, mode: "home" },
+      extension: { power: 2600, voltage: 110, hours: 3, resistance: .58, limit: 12, mode: "safety" },
+      grid: { power: 3000, voltage: 500, hours: 1, resistance: .7, limit: 20, mode: "transmit" }
+    };
+
+    function fit(canvas, ctx) {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.max(1, Math.floor(rect.width * dpr));
+      const h = Math.max(1, Math.floor(rect.height * dpr));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return rect;
+    }
+
+    function vals() {
+      return Object.fromEntries(Object.entries(controls).map(([k, el]) => [k, Number(el.value)]));
+    }
+
+    function calc(v) {
+      const current = v.power / v.voltage;
+      const kwh = v.power * v.hours / 1000;
+      const loss = current * current * v.resistance;
+      const lossPct = loss / Math.max(1, v.power) * 100;
+      const loadPct = current / v.limit * 100;
+      let risk = "安全";
+      if (loadPct > 100 || lossPct > 12) risk = "危險";
+      else if (loadPct > 75 || lossPct > 6) risk = "偏高";
+      const cost = kwh * 3.5;
+      return { current, kwh, loss, lossPct, loadPct, risk, cost };
+    }
+
+    function updateOutputs() {
+      const v = vals();
+      const c = calc(v);
+      outs.power.textContent = `${Math.round(v.power)} W`;
+      outs.voltage.textContent = `${Math.round(v.voltage)} V`;
+      outs.hours.textContent = `${v.hours.toFixed(1)} h`;
+      outs.resistance.textContent = `${v.resistance.toFixed(2)} Ω`;
+      outs.limit.textContent = `${Math.round(v.limit)} A`;
+      metric.current.textContent = `${c.current.toFixed(1)} A`;
+      metric.kwh.textContent = `${c.kwh.toFixed(2)} 度`;
+      metric.loss.textContent = `${c.loss.toFixed(1)} W`;
+      metric.risk.textContent = c.risk;
+
+      let text = `現在約使用 ${c.kwh.toFixed(2)} 度電，粗估電費約 ${c.cost.toFixed(1)} 元。導線發熱仍在可理解範圍內。`;
+      if (mode === "transmit") text = `輸送同樣功率時，電壓越高，電流越小，線路熱損耗會跟著 I² 大幅下降。把電壓拉低看看。`;
+      if (mode === "safety" || c.risk === "危險") text = `這是高風險狀態：總電流接近或超過安全負載，導線可能過熱，應減少同時使用的高功率電器。`;
+      if (c.risk === "偏高") text = `負載偏高。雖然還沒超過上限，但長時間使用、捆綁延長線或接觸不良都會增加危險。`;
+      metric.explain.textContent = text;
+    }
+
+    function drawHero() {
+      const { width, height } = fit(hero, hctx);
+      hctx.clearRect(0, 0, width, height);
+      const bg = hctx.createLinearGradient(0, 0, width, height);
+      bg.addColorStop(0, "#071425");
+      bg.addColorStop(.58, "#12365c");
+      bg.addColorStop(1, "#071425");
+      hctx.fillStyle = bg;
+      hctx.fillRect(0, 0, width, height);
+
+      hctx.fillStyle = "#0d2038";
+      for (let i = 0; i < 12; i++) {
+        const bw = 32 + (i % 4) * 13;
+        const bh = height * (.18 + (i % 5) * .055);
+        const x = i * width / 11 - bw / 2;
+        hctx.fillRect(x, height - bh, bw, bh);
+        hctx.fillStyle = i % 2 ? "#123153" : "#0d2038";
+        for (let y = height - bh + 18; y < height - 16; y += 24) {
+          hctx.fillStyle = Math.sin(tick * .03 + i + y) > .15 ? "#f2b84b" : "#23415f";
+          hctx.fillRect(x + 8, y, 8, 8);
+          hctx.fillRect(x + bw - 16, y, 8, 8);
+        }
+      }
+
+      hctx.strokeStyle = "rgba(188, 225, 255, .72)";
+      hctx.lineWidth = 4;
+      for (let i = 0; i < 4; i++) {
+        const y = height * (.19 + i * .085);
+        hctx.beginPath();
+        hctx.moveTo(0, y);
+        hctx.bezierCurveTo(width * .3, y + 35, width * .65, y - 35, width, y + 12);
+        hctx.stroke();
+      }
+
+      for (let i = 0; i < 44; i++) {
+        const lane = i % 4;
+        const y = height * (.19 + lane * .085);
+        const x = (i * 47 + tick * (2 + lane * .6)) % (width + 40) - 20;
+        hctx.fillStyle = lane % 2 ? "#59d8e8" : "#f2b84b";
+        hctx.beginPath();
+        hctx.arc(x, y + Math.sin(x * .018 + tick * .04) * 14, 3.5, 0, Math.PI * 2);
+        hctx.fill();
+      }
+
+      hctx.fillStyle = "rgba(242, 184, 75, .95)";
+      hctx.beginPath();
+      hctx.arc(width * .78, height * .22, 34 + Math.sin(tick * .04) * 2, 0, Math.PI * 2);
+      hctx.fill();
+      hctx.fillStyle = "#071425";
+      hctx.font = "900 18px sans-serif";
+      hctx.textAlign = "center";
+      hctx.fillText("電", width * .78, height * .22 + 7);
+    }
+
+    function drawLab() {
+      const { width, height } = fit(lab, lctx);
+      const v = vals();
+      const c = calc(v);
+      lctx.clearRect(0, 0, width, height);
+      lctx.fillStyle = "#0c1726";
+      lctx.fillRect(0, 0, width, height);
+
+      const hot = Math.min(1, c.lossPct / 15 + c.loadPct / 180);
+      const wireColor = hot > .75 ? "#f04d3f" : hot > .45 ? "#f2b84b" : "#59d8e8";
+      const glow = hot > .75 ? "rgba(240,77,63,.45)" : hot > .45 ? "rgba(242,184,75,.35)" : "rgba(89,216,232,.22)";
+
+      lctx.strokeStyle = "#2e4562";
+      lctx.lineWidth = 18;
+      lctx.beginPath();
+      lctx.moveTo(width * .12, height * .62);
+      lctx.bezierCurveTo(width * .35, height * .18, width * .66, height * .82, width * .88, height * .38);
+      lctx.stroke();
+
+      lctx.shadowColor = glow;
+      lctx.shadowBlur = 28 + hot * 42;
+      lctx.strokeStyle = wireColor;
+      lctx.lineWidth = 8 + hot * 9;
+      lctx.beginPath();
+      lctx.moveTo(width * .12, height * .62);
+      lctx.bezierCurveTo(width * .35, height * .18, width * .66, height * .82, width * .88, height * .38);
+      lctx.stroke();
+      lctx.shadowBlur = 0;
+
+      const particles = Math.round(16 + c.current * 1.4);
+      for (let i = 0; i < particles; i++) {
+        const p = ((i / particles) + (tick * (.004 + c.current / 900))) % 1;
+        const x = cubic(width * .12, width * .35, width * .66, width * .88, p);
+        const y = cubic(height * .62, height * .18, height * .82, height * .38, p);
+        lctx.fillStyle = i % 2 ? "#ffffff" : wireColor;
+        lctx.beginPath();
+        lctx.arc(x, y, 2.5 + Math.min(4, c.current / 10), 0, Math.PI * 2);
+        lctx.fill();
+      }
+
+      drawDevice(width * .14, height * .64, "電源", "#255f99");
+      drawDevice(width * .82, height * .38, mode === "transmit" ? "城市" : "電器", c.risk === "危險" ? "#ca3d3d" : "#2f8a5f");
+
+      if (mode === "transmit") {
+        drawTransmissionComparison(width, height, v);
+      } else {
+        drawGauge(width, height, c);
+      }
+    }
+
+    function cubic(a, b, c, d, t) {
+      return (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t ** 2 * c + t ** 3 * d;
+    }
+
+    function drawDevice(x, y, label, color) {
+      lctx.fillStyle = color;
+      lctx.strokeStyle = "rgba(255,255,255,.55)";
+      lctx.lineWidth = 2;
+      lctx.beginPath();
+      lctx.roundRect(x - 48, y - 34, 96, 68, 8);
+      lctx.fill();
+      lctx.stroke();
+      lctx.fillStyle = "#fff";
+      lctx.font = "900 16px sans-serif";
+      lctx.textAlign = "center";
+      lctx.fillText(label, x, y + 5);
+    }
+
+    function drawGauge(width, height, c) {
+      const x = width * .5;
+      const y = height * .78;
+      lctx.fillStyle = "rgba(255,255,255,.9)";
+      lctx.beginPath();
+      lctx.roundRect(x - 150, y - 54, 300, 92, 8);
+      lctx.fill();
+      lctx.fillStyle = "#172332";
+      lctx.font = "900 16px sans-serif";
+      lctx.textAlign = "left";
+      lctx.fillText("安全負載", x - 128, y - 22);
+      lctx.fillStyle = "#e5ebf2";
+      lctx.fillRect(x - 128, y - 4, 256, 18);
+      lctx.fillStyle = c.risk === "危險" ? "#ca3d3d" : c.risk === "偏高" ? "#f2b84b" : "#2f8a5f";
+      lctx.fillRect(x - 128, y - 4, Math.min(256, 256 * c.loadPct / 120), 18);
+      lctx.fillStyle = "#5c6878";
+      lctx.font = "800 13px sans-serif";
+      lctx.fillText(`${c.loadPct.toFixed(0)}% of limit`, x - 128, y + 34);
+    }
+
+    function drawTransmissionComparison(width, height, v) {
+      const lowI = v.power / 110;
+      const highI = v.power / Math.max(220, v.voltage);
+      const lowLoss = lowI * lowI * v.resistance;
+      const highLoss = highI * highI * v.resistance;
+      const x = width * .08;
+      const y = height * .76;
+      const w = width * .84;
+      lctx.fillStyle = "rgba(255,255,255,.9)";
+      lctx.beginPath();
+      lctx.roundRect(x, y - 56, w, 104, 8);
+      lctx.fill();
+      lctx.font = "900 14px sans-serif";
+      lctx.textAlign = "left";
+      lctx.fillStyle = "#172332";
+      lctx.fillText("同樣功率的輸電熱損耗比較", x + 18, y - 28);
+      bar(x + 18, y - 10, w - 36, 14, lowLoss, Math.max(lowLoss, highLoss), "#e06f38", `110 V：約 ${lowLoss.toFixed(0)} W`);
+      bar(x + 18, y + 22, w - 36, 14, highLoss, Math.max(lowLoss, highLoss), "#1596a3", `${Math.max(220, v.voltage).toFixed(0)} V：約 ${highLoss.toFixed(0)} W`);
+    }
+
+    function bar(x, y, w, h, value, max, color, label) {
+      lctx.fillStyle = "#e5ebf2";
+      lctx.fillRect(x, y, w, h);
+      lctx.fillStyle = color;
+      lctx.fillRect(x, y, w * value / Math.max(1, max), h);
+      lctx.fillStyle = "#172332";
+      lctx.font = "800 12px sans-serif";
+      lctx.fillText(label, x, y - 4);
+    }
+
+    function frame() {
+      tick += 1;
+      drawHero();
+      drawLab();
+      requestAnimationFrame(frame);
+    }
+
+    function setMode(next) {
+      mode = next;
+      document.querySelectorAll(".chip").forEach(btn => btn.classList.toggle("active", btn.dataset.mode === mode));
+      updateOutputs();
+    }
+
+    function applyPreset(name) {
+      const p = presets[name];
+      Object.entries(p).forEach(([key, value]) => {
+        if (controls[key]) controls[key].value = value;
+      });
+      setMode(p.mode);
+    }
+
+    Object.values(controls).forEach(el => el.addEventListener("input", updateOutputs));
+    document.querySelectorAll(".preset").forEach(btn => btn.addEventListener("click", () => applyPreset(btn.dataset.preset)));
+    document.querySelectorAll(".chip").forEach(btn => btn.addEventListener("click", () => setMode(btn.dataset.mode)));
+
+    document.getElementById("startBtn").addEventListener("click", () => document.getElementById("lab").scrollIntoView({ behavior: "smooth" }));
+    document.getElementById("resetBtn").addEventListener("click", () => applyPreset("safe"));
+
+    document.querySelectorAll(".quiz-option").forEach(option => {
+      option.addEventListener("click", () => {
+        document.querySelectorAll(".quiz-option").forEach(item => item.classList.remove("correct", "wrong"));
+        const ok = option.dataset.answer === "correct";
+        option.classList.add(ok ? "correct" : "wrong");
+        document.getElementById("feedback").textContent = ok
+          ? "答對了。高壓輸電不是讓能量憑空變多，而是讓同樣功率需要的電流變小，導線發熱損耗就少很多。"
+          : "再想想 P = VI。功率固定時，升高 V 會讓 I 下降；導線熱損耗又和 I² 有關。";
+      });
+    });
+
+    window.addEventListener("resize", updateOutputs);
+    updateOutputs();
+    frame();
+  </script>
+</body>
+</html>
